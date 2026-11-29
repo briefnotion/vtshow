@@ -13,8 +13,17 @@ if not exist vtscreen\vtscreen.h (
     exit /b 1
 )
 
+rem vtpen (a second submodule) draws line art over the letters on terminals that can show Sixel pictures (Windows
+rem Terminal can). Without it the scenes are letters only.
+set "PEN="
+if exist vtpen\include\vtpen.h (
+    set "PEN=/Ivtpen\include"
+) else (
+    echo note: vtpen is missing, so scenes are letters only. For the line art run:  git submodule update --init
+)
+
 set "SCENES=bonfire moonphases starburst singularity thunderstorm meadow matrix"
-set "FLAGS=/nologo /std:c++17 /O2 /EHsc /utf-8 /W3"
+set "FLAGS=/nologo /std:c++17 /O2 /EHsc /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS %PEN%"
 
 rem Not in a Native Tools prompt: find Visual Studio and set up the x64 compiler.
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"

@@ -118,7 +118,9 @@ consoles have not been tried; report any problem.
   PowerShell (or double-click it). It finds Visual Studio itself (2019 or later,
   with "Desktop development with C++") and builds the seven scenes and the show as
   `.exe` files next to their sources, the same layout as `build.sh`:
-  `show\show.exe`, `bonfire\bonfire.exe --loop` and so on.
+  `show\show.exe`, `bonfire\bonfire.exe --loop` and so on. With the `vtpen` submodule
+  there, it builds the line art in too: Windows Terminal answers vtpen's probe (Sixel,
+  a 10 x 20 cell), so the moon's line art is drawn there as Sixel pixels.
 - **MinGW-w64 (for example MSYS2, "MINGW64" shell):** the same `./build.sh` works,
   and it adds `-static` there so the programs need no DLLs. By hand:
   `g++ -O2 -std=c++17 -static -o show/show show/show.cpp ...` as in `build.sh`.
@@ -153,8 +155,8 @@ What to know about ReGIS in xterm: it is drawn from the top left of the window, 
 `maxGraphicSize` (1000 x 1000 by default; the moon is in the middle of the window, so a window wider than that needs it raised, for
 example `xterm -xrm 'XTerm*maxGraphicSize: 1920x1080' -xrm 'XTerm*regisScreenSize: 1920x1080'`); a letter written into a cell takes
 that cell's ReGIS pixels with it, so the lines are drawn again whenever letters under them change; and scrolling with a ReGIS picture
-on screen is slow. The build looks for vtpen's headers in `vtpen/include` (see `build.sh`); on Windows (`build.bat`) the scenes
-are letters only.
+on screen is slow. The build looks for vtpen's headers in `vtpen/include` (see `build.sh`, and `build.bat` on Windows, where the
+probe asks the console the same questions through `vtpen_probe_win.h`).
 
 ## The library
 
