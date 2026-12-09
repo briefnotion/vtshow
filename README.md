@@ -84,6 +84,8 @@ The scene program also has `--loop` (keep going after its 24 seconds, no restart
   on, and the screen is cleared and redrawn. A terminal smaller than the minimum is not
   followed. With `--cols` or `--rows` that dimension stays as you gave it. On Linux this
   uses the terminal's resize signal (`SIGWINCH`), on Windows the console's window-size event.
+  The line art follows too (see "Line art over the letters"), in `show` (the scenes' own programs
+  do not do that part).
 - Minimum size is 40 x 20 characters. Output is about 0.7 MiB/s at 150 x 60, 30 fps,
   in colour for the thunderstorm, and grows with `--fps`.
 - The status bar at the bottom shows the scene, the time and `actual/target fps`,
@@ -157,6 +159,19 @@ example `xterm -xrm 'XTerm*maxGraphicSize: 1920x1080' -xrm 'XTerm*regisScreenSiz
 that cell's ReGIS pixels with it, so the lines are drawn again whenever letters under them change; and scrolling with a ReGIS picture
 on screen is slow. The build looks for vtpen's headers in `vtpen/include` (see `build.sh`, and `build.bat` on Windows, where the
 probe asks the console the same questions through `vtpen_probe_win.h`).
+
+**When the window is resized.** The sizes in pixels found at start-up are old after a resize, and a ReGIS screen cut from the old window
+would no longer cover a bigger one (the moon's lines would stay in the original area). So `show` asks the terminal again when the window
+changes size: `images.h` has `VtshowResize`, which writes vtpen's size questions, takes the answers out of the keys it reads (vtpen's
+`ResizeWatcher`, so they are never taken for key presses), and tells vtscreen and the open Display what the terminal can draw now. The new
+sizes are used once the window and cell sizes have arrived, or after 0.75 seconds. A window made bigger keeps its lines up to the size
+of the ReGIS screen (800 x 480 pixels unless the terminal says more); a terminal that does not answer keeps what it had. This is for Unix
+terminals only for now (vtpen has no resize watcher for the Windows console yet), and only `show` does it: the scenes run on their own
+(`./moonphases/moonphases`) use vtscreen's own loop and keep the sizes they found at start-up. A program with its own loop uses it like
+this: `VtshowCaps cap; vtshow_enable_images(&cap); VtshowResize resize; resize.start(cap);` then, in the loop, `resize.ask()` after
+a resize and `typed = resize.feed(typed, display, options.color)` on the bytes read from the keyboard every frame. Seen working in
+imterm (which answers the size questions with its current grid): with the window made bigger while `show` ran, the moon's lines
+covered the whole new window instead of the old area.
 
 ## The library
 

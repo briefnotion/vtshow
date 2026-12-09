@@ -59,7 +59,7 @@ static const double LAYER_BRIGHT[LAYERS] = {1.00, 0.58, 0.34};
 static const double LAYER_DENSITY[LAYERS] = {0.80, 0.66, 0.55};
 static const double LAYER_BLUE[LAYERS] = {0.00, 0.10, 0.22};
 
-static const double SPEED_MIN = 6.5, SPEED_MAX = 17.0;        // rows per second, front layer
+static const double DROP_SPEED_MIN = 6.5, DROP_SPEED_MAX = 17.0;        // rows per second, front layer
 static const double TRAIL_MIN = 12.0, TRAIL_MAX = 44.0;       // rows
 static const double GAP_MAX = 2.6;                            // seconds of quiet at most between passes
 static const double TEXT_ABOVE = 0.18;                        // brighter than this is a glyph; fainter is a dot
@@ -126,7 +126,7 @@ public:
                 Stream& s = stream[(size_t)j * LAYERS + L];
                 const uint32_t sj = (uint32_t)j * 7u + (uint32_t)L * 1009u;
                 s.present = rnd(sj, 1) < LAYER_DENSITY[L];
-                s.speed = lerp(SPEED_MIN, SPEED_MAX, rnd(sj, 2)) * LAYER_SPEED[L];
+                s.speed = lerp(DROP_SPEED_MIN, DROP_SPEED_MAX, rnd(sj, 2)) * LAYER_SPEED[L];
                 s.tmax = lerp(TRAIL_MIN, TRAIL_MAX, rnd(sj, 3));
                 s.period = (R + s.tmax) / s.speed + GAP_MAX;
                 s.phase = rnd(sj, 4) * s.period;

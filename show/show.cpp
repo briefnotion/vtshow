@@ -57,7 +57,10 @@ int main(int argc, char** argv) {
     }
     int cols, rows;
     if (!vtscreen::resolve_size(o, cols, rows)) return 1;
-    vtshow_enable_images();                    // scenes may draw pictures made of pixels where the terminal can show them
+    VtshowCaps terminal;                       // what the terminal said at start-up
+    vtshow_enable_images(&terminal);           // scenes may draw pictures made of pixels where the terminal can show them
+    VtshowResize resize;                       // asks again when the window is resized, so the pictures follow the window
+    resize.start(terminal);
 
     std::vector<std::unique_ptr<vtscreen::Scene>> scenes;
     scenes.push_back(make_bonfire());
@@ -92,12 +95,16 @@ int main(int argc, char** argv) {
         if (vtscreen::follow_resize(display, o, cols, rows)) {
             display.resize(cols, rows);
             for (auto& sc : scenes) sc->setup(cols, rows - 1);
+            resize.ask();                                // the sizes in pixels are old now; the answers come back with the keys
         }
 
         // keys: n or space = next, p or b = previous, 1-9 = that scene, h = hold
         int target = -1;
         const int top = stack.back().scene;
-        for (char key; (key = display.next_key()) != 0;) {
+        std::string typed;
+        for (char key; (key = display.next_key()) != 0;) typed += key;
+        typed = resize.feed(typed, display, o.color);    // the terminal's answers about its new size are taken out here
+        for (char key : typed) {
             const int cur = target >= 0 ? target : top;
             if (key == 'n' || key == 'N' || key == ' ') target = (cur + 1) % count;
             else if (key == 'p' || key == 'P' || key == 'b' || key == 'B') target = (cur + count - 1) % count;
